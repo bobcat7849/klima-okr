@@ -340,6 +340,41 @@ def validate(data: dict[str, Any]) -> None:
                     if not isinstance(milestone.get("note"), str):
                         errors.append(f"{kid}: milestones[{m_index}].note muss ein String sein.")
 
+        history = kr.get("history")
+        if history is not None:
+            if not isinstance(history, list):
+                errors.append(f"{kid}: history muss eine Liste sein.")
+            else:
+                previous_year: int | None = None
+                for h_index, point in enumerate(history):
+                    if not isinstance(point, dict):
+                        errors.append(f"{kid}: history[{h_index}] muss eine Map sein.")
+                        continue
+                    year = point.get("year")
+                    if not isinstance(year, int) or isinstance(year, bool):
+                        errors.append(f"{kid}: history[{h_index}].year muss eine Ganzzahl sein.")
+                        year = None
+                    if not _is_number(point.get("value")):
+                        errors.append(f"{kid}: history[{h_index}].value muss eine Zahl sein.")
+                    if year is not None:
+                        if previous_year is not None and year <= previous_year:
+                            errors.append(
+                                f"{kid}: history-Jahre müssen streng aufsteigend sein "
+                                f"({previous_year} → {year})."
+                            )
+                        previous_year = year
+
+        history_source = kr.get("history_source")
+        if history_source is not None:
+            if not isinstance(history_source, str):
+                errors.append(f"{kid}: history_source muss ein String sein.")
+            elif history_source not in sources:
+                errors.append(f"{kid}: history_source '{history_source}' fehlt in meta.sources.")
+
+        history_derived = kr.get("history_derived")
+        if history_derived is not None and not isinstance(history_derived, bool):
+            errors.append(f"{kid}: history_derived muss true oder false sein.")
+
         computed = rule_status(kr)
         if computed is not None and status in ("on_track", "at_risk", "off_track"):
             if computed != status:
@@ -484,12 +519,6 @@ def fmt_number(value: Any) -> str:
     return f"{number:.6g}".replace("-", "−")
 
 
-def fmt_signed(value: float) -> str:
-    if abs(value) < 1e-12:
-        return "0"
-    return f"{value:+.6g}".replace("-", "−")
-
-
 def fmt_pct(value: Any) -> str:
     number = _as_float(value)
     if number is None:
@@ -514,6 +543,159 @@ def fmt_month(value: str) -> str:
     return value
 
 
+CHART_WIDTH = 340
+CHART_HEIGHT = 150
+CHART_LEFT = 40
+CHART_RIGHT = 10
+CHART_TOP = 12
+CHART_BOTTOM = 24
+
+
+def history_points(kr: dict[str, Any]) -> list[tuple[int, float]] | None:
+    """Gibt die gültigen Jahreswerte einer KR-Historie zurück (oder None)."""
+    history = kr.get("history")
+    if not isinstance(history, list):
+        return None
+    points: list[tuple[int, float]] = []
+    for point in history:
+        if not isinstance(point, dict):
+            continue
+        year = point.get("year")
+        value = _as_float(point.get("value"))
+        if isinstance(year, int) and not isinstance(year, bool) and value is not None:
+            points.append((year, value))
+    return points if len(points) >= 2 else None
+
+
+def render_history_chart(kr: dict[str, Any], sources: dict[str, Any]) -> str:
+    """Rendert eine statische SVG-Grafik: idealer Pfad vs. realer Verlauf."""
+    points = history_points(kr)
+    baseline = _as_float(kr.get("baseline_value"))
+    target = _as_float(kr.get("target_value"))
+    baseline_year = kr.get("baseline_year")
+    target_year = kr.get("target_year")
+    if (
+        points is None
+        or baseline is None
+        or target is None
+        or not isinstance(baseline_year, int)
+        or not isinstance(target_year, int)
+        or target_year <= baseline_year
+    ):
+        return ""
+
+    x_min = min(baseline_year, points[0][0])
+    x_max = max(target_year, points[-1][0])
+    if x_max <= x_min:
+        return ""
+
+    values = [value for _, value in points] + [baseline, target]
+    y_min = min(values)
+    y_max = max(values)
+    if abs(y_max - y_min) < 1e-9:
+        return ""
+    padding = (y_max - y_min) * 0.08
+    # Unter null nur auffüllen, wenn die Daten wirklich negativ sind; sonst
+    # beginnt die Achse an der Nulllinie (kein toter Raum unter null).
+    lo = y_min - padding if y_min < 0 else 0.0
+    hi = y_max + padding if y_max > 0 else 0.0
+
+    inner_width = CHART_WIDTH - CHART_LEFT - CHART_RIGHT
+    inner_height = CHART_HEIGHT - CHART_TOP - CHART_BOTTOM
+
+    def x_pos(year: float) -> float:
+        return CHART_LEFT + (year - x_min) / (x_max - x_min) * inner_width
+
+    def y_pos(value: float) -> float:
+        return CHART_TOP + (hi - value) / (hi - lo) * inner_height
+
+    real_points = " ".join(
+        f"{x_pos(year):.1f},{y_pos(value):.1f}" for year, value in points
+    )
+    base_x, base_y = x_pos(baseline_year), y_pos(baseline)
+    target_x, target_y = x_pos(target_year), y_pos(target)
+
+    zero_line = ""
+    y_labels: list[tuple[float, str]] = [
+        (y_pos(y_max), fmt_number(y_max)),
+        (y_pos(y_min), fmt_number(y_min)),
+    ]
+    if lo < 0 < hi:
+        zero_y = y_pos(0)
+        zero_line = (
+            f'<line class="zero" x1="{CHART_LEFT}" y1="{zero_y:.1f}" '
+            f'x2="{CHART_WIDTH - CHART_RIGHT}" y2="{zero_y:.1f}"/>'
+        )
+        if all(abs(zero_y - label_y) > 8 for label_y, _ in y_labels):
+            y_labels.append((zero_y, "0"))
+
+    y_label_html = "".join(
+        f'<text class="y-label" x="2" y="{label_y + 3:.1f}">{esc(label)}</text>'
+        for label_y, label in y_labels
+    )
+
+    tick_years = [x_min]
+    midpoint = int(round((x_min + x_max) / 2 / 10) * 10)
+    if x_min + 10 < midpoint < x_max - 10:
+        tick_years.append(midpoint)
+    tick_years.append(x_max)
+    x_label_html = "".join(
+        f'<text class="x-label" x="{x_pos(year):.1f}" y="{CHART_HEIGHT - 6}" '
+        f'text-anchor="middle">{year}</text>'
+        for year in tick_years
+    )
+
+    data_year = kr.get("data_year")
+    current = next(
+        (point for point in points if point[0] == data_year),
+        points[-1],
+    )
+    current_dot = (
+        f'<circle class="chart-current" cx="{x_pos(current[0]):.1f}" '
+        f'cy="{y_pos(current[1]):.1f}" r="3.4">'
+        f"<title>{esc(current[0])}: {esc(fmt_number(current[1]))} {esc(kr.get('unit'))}</title>"
+        "</circle>"
+    )
+
+    target_label_y = target_y - 7 if target_y > CHART_TOP + 12 else target_y + 12
+    target_label = (
+        f'<circle class="target-dot" cx="{target_x:.1f}" cy="{target_y:.1f}" r="3"/>'
+        f'<text class="target-label" x="{target_x - 5:.1f}" y="{target_label_y:.1f}" '
+        f'text-anchor="end">Ziel {target_year}</text>'
+    )
+
+    history_source = kr.get("history_source")
+    source_url = sources.get(history_source) if isinstance(history_source, str) else None
+    if isinstance(history_source, str) and isinstance(source_url, str):
+        source_html = f'<a href="{esc(source_url)}">{esc(history_source)}</a>'
+    else:
+        source_html = esc(history_source or "Q-INV")
+    mark = dagger(kr.get("history_derived"))
+    legend = f"""
+      <div class="chart-legend">
+        <span><svg class="chart-key" viewBox="0 0 18 8" aria-hidden="true"><line class="ideal" x1="1" y1="4" x2="17" y2="4"/></svg>idealer Pfad</span>
+        <span><svg class="chart-key" viewBox="0 0 18 8" aria-hidden="true"><line class="real" x1="1" y1="4" x2="17" y2="4"/></svg>realer Verlauf{mark}</span>
+      </div>"""
+
+    return f"""
+    <figure class="chart">
+      {legend}
+      <svg class="chart-svg" viewBox="0 0 {CHART_WIDTH} {CHART_HEIGHT}" role="img" aria-label="Jahresverlauf {esc(kr.get('id'))}: realer Verlauf und idealer Pfad bis Ziel {target_year}">
+        <line class="axis" x1="{CHART_LEFT}" y1="{CHART_TOP}" x2="{CHART_LEFT}" y2="{CHART_HEIGHT - CHART_BOTTOM}"/>
+        <line class="axis" x1="{CHART_LEFT}" y1="{CHART_HEIGHT - CHART_BOTTOM}" x2="{CHART_WIDTH - CHART_RIGHT}" y2="{CHART_HEIGHT - CHART_BOTTOM}"/>
+        {zero_line}
+        <line class="ideal" x1="{base_x:.1f}" y1="{base_y:.1f}" x2="{target_x:.1f}" y2="{target_y:.1f}" stroke-dasharray="5 4"/>
+        <polyline class="real" points="{real_points}"/>
+        {current_dot}
+        {target_label}
+        {y_label_html}
+        {x_label_html}
+      </svg>
+      <figcaption class="chart-note">Jahresreihe {points[0][0]}–{points[-1][0]} · {source_html}</figcaption>
+    </figure>
+    """
+
+
 def source_key(sources: dict[str, Any], url: Any) -> str | None:
     for key, value in sources.items():
         if value == url:
@@ -527,11 +709,10 @@ def dagger(flag: Any) -> str:
     return ""
 
 
-def badge(status: str, small: bool = False) -> str:
+def badge(status: str) -> str:
     label = STATUS_LABELS.get(status, status)
-    css = "badge badge-sm" if small else "badge"
     return (
-        f'<span class="{css} {esc(status)}">'
+        f'<span class="badge {esc(status)}">'
         f'<span class="dot" aria-hidden="true"></span>{esc(label)}</span>'
     )
 
@@ -671,6 +852,20 @@ h3 { margin: 2px 0 0; font-size: 1rem; line-height: 1.35; }
 .scale .current { color: var(--ink); font-weight: 700; }
 .progress-label { margin: 2px 0 0; text-align: right; color: var(--muted); font-size: 0.74rem; font-weight: 600; }
 .muted { color: var(--muted); font-size: 0.8rem; margin: 0; }
+.chart { margin: 0; }
+.chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart .zero { stroke: #9aa4ae; stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .ideal { stroke: #8a6100; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+.chart .real { stroke: var(--accent); stroke-width: 2.2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.chart .target-dot { fill: var(--ink); }
+.chart .chart-current { fill: var(--red); stroke: var(--card); stroke-width: 1.5; }
+.chart text { fill: var(--muted); font-size: 9px; }
+.chart .target-label { fill: var(--ink); font-size: 9px; font-weight: 700; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 2px; color: var(--muted); font-size: 0.72rem; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.chart-key { width: 18px; height: 8px; }
+.chart-note { margin: 2px 0 0; color: var(--muted); font-size: 0.68rem; }
 .sources { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 0.78rem; }
 .sources span { color: var(--muted); }
 .updated { margin: 0; color: var(--muted); font-size: 0.74rem; }
@@ -688,20 +883,12 @@ details ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
   font-weight: 700;
   white-space: nowrap;
 }
-.badge-sm { font-size: 0.7rem; padding: 2px 7px; }
 .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .badge.on_track { color: var(--green); background: var(--green-bg); }
 .badge.at_risk { color: var(--yellow); background: var(--yellow-bg); }
 .badge.off_track { color: var(--red); background: var(--red-bg); }
 .badge.achieved { color: var(--blue); background: var(--blue-bg); }
 .badge.pending { color: var(--grey); background: var(--grey-bg); }
-.table-title { margin: 24px 0 8px; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 0.84rem; }
-th, td { text-align: left; padding: 8px 10px; vertical-align: top; }
-th { background: #f8fafb; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--line); }
-td { border-top: 1px solid var(--line); }
-tbody tr:first-child td { border-top: 0; }
-.t-title { color: var(--muted); font-size: 0.76rem; }
 .page-foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.78rem; }
 @media (max-width: 760px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -835,6 +1022,8 @@ def render_card(kr: dict[str, Any], sources: dict[str, Any]) -> str:
     </div>
         """
 
+    chart_html = render_history_chart(kr, sources)
+
     legal_url = kr.get("source_url")
     legal_label = source_key(sources, legal_url) or "Rechtsquelle"
     data_url = kr.get("source_url_data") or legal_url
@@ -880,6 +1069,7 @@ def render_card(kr: dict[str, Any], sources: dict[str, Any]) -> str:
       <p class="kr-meta">{esc(kr.get('unit'))} · {esc(kr.get('basis'))}</p>
       {values_html}
       {progress_html}
+      {chart_html}
       <p class="updated">Letztes Update: {esc(fmt_date(str(kr.get('updated', ''))))} · Datenjahr {esc(data_year)}</p>
       {sources_html}
       <details>
@@ -890,40 +1080,6 @@ def render_card(kr: dict[str, Any], sources: dict[str, Any]) -> str:
         {milestones_html}
       </details>
     </article>
-    """
-
-
-def render_table(objective_krs: list[dict[str, Any]]) -> str:
-    rows = []
-    for kr in objective_krs:
-        kid = str(kr["id"])
-        anchor = kid.lower().replace(".", "-")
-        current = kr.get("current_value")
-        target = kr.get("target_value")
-        operator = target_operator(kr)
-        ist = fmt_number(current)
-        delta = "—"
-        current_number = _as_float(current)
-        target_number = _as_float(target)
-        if current_number is not None and target_number is not None:
-            delta = fmt_signed(current_number - target_number)
-        rows.append(
-            "<tr>"
-            f'<td><a href="#{esc(anchor)}">{esc(kid)}</a><br><span class="t-title">{esc(kr.get("title"))}</span></td>'
-            f"<td>{esc(operator)} {fmt_number(target)} ({esc(kr.get('target_year'))})</td>"
-            f"<td>{ist}</td>"
-            f"<td>{delta}</td>"
-            f"<td>{badge(str(kr['status']), small=True)}</td>"
-            "</tr>"
-        )
-    return f"""
-    <table class="summary">
-      <thead><tr><th>KR</th><th>Ziel</th><th>Ist</th><th>Δ (Ist−Ziel)</th><th>Status</th></tr></thead>
-      <tbody>
-        {''.join(rows)}
-      </tbody>
-    </table>
-    <p class="muted">Δ = Ist − Ziel: negativ = unter Ziel, positiv = über Ziel; Betrag = Distanz zum Ziel.</p>
     """
 
 
@@ -940,7 +1096,6 @@ def render_objective(
         for status in sorted(counts, key=lambda item: STATUS_ORDER.get(item, 99))
     )
     cards = "".join(render_card(kr, sources) for kr in objective_krs)
-    table = render_table(objective_krs)
     return f"""
 <section class="objective" id="{esc(oid.lower())}">
   <div class="obj-head">
@@ -954,8 +1109,6 @@ def render_objective(
   <div class="cards">
     {cards}
   </div>
-  <h3 class="table-title">Übersicht</h3>
-  {table}
 </section>
 """
 

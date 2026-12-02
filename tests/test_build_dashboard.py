@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import re
 import shutil
 import sys
 import tempfile
@@ -28,6 +29,33 @@ _spec.loader.exec_module(bd)
 
 def load_data() -> dict[str, Any]:
     return bd.load_data(DATA)
+
+
+CHART_IDS = {
+    "kr-1-1",
+    "kr-1-2",
+    "kr-2-1",
+    "kr-2-2",
+    "kr-2-3",
+    "kr-2-4",
+    "kr-2-5",
+    "kr-3-1",
+    "kr-3-2",
+    "kr-4-2",
+    "kr-4-3",
+    "kr-5-1",
+    "kr-5-2",
+}
+NO_CHART_IDS = {"kr-1-3", "kr-1-4", "kr-3-3", "kr-4-1"}
+
+
+def cards(page: str) -> dict[str, str]:
+    return {
+        match.group(1): match.group(2)
+        for match in re.finditer(
+            r'<article class="kr-card" id="([^"]+)">(.*?)</article>', page, re.DOTALL
+        )
+    }
 
 
 class BuildDashboardTest(unittest.TestCase):
@@ -63,6 +91,102 @@ class BuildDashboardTest(unittest.TestCase):
         self.assertEqual(len(krs), 17)
         for kr in krs:
             self.assertIn(str(kr["id"]), page)
+
+    def test_compact_objective_tables_are_gone(self) -> None:
+        data_path = self.tmp / "okr.yaml"
+        shutil.copyfile(DATA, data_path)
+
+        code, stderr = self.run_main(data_path)
+
+        self.assertEqual(code, 0, stderr)
+        page = self.out.read_text(encoding="utf-8")
+        self.assertNotIn("<table", page)
+        self.assertNotIn("Δ (Ist−Ziel)", page)
+        self.assertNotIn(">Übersicht<", page)
+        self.assertNotIn('class="table-title"', page)
+
+    def test_history_charts_render_for_exact_kr_set(self) -> None:
+        data_path = self.tmp / "okr.yaml"
+        shutil.copyfile(DATA, data_path)
+
+        code, stderr = self.run_main(data_path)
+
+        self.assertEqual(code, 0, stderr)
+        page = self.out.read_text(encoding="utf-8")
+        page_cards = cards(page)
+        chart_ids = {
+            kr_id for kr_id, block in page_cards.items() if 'class="chart"' in block
+        }
+        self.assertEqual(chart_ids, CHART_IDS)
+        for kr_id in CHART_IDS:
+            block = page_cards[kr_id]
+            self.assertIn('class="ideal"', block, kr_id)
+            self.assertIn('stroke-dasharray="5 4"', block, kr_id)
+            self.assertIn('<polyline class="real"', block, kr_id)
+            self.assertIn('class="target-label"', block, kr_id)
+            self.assertIn('class="chart-current"', block, kr_id)
+            self.assertIn("idealer Pfad", block, kr_id)
+            self.assertIn("realer Verlauf", block, kr_id)
+        for kr_id in NO_CHART_IDS:
+            self.assertNotIn('class="chart"', page_cards[kr_id], kr_id)
+
+    def test_chart_padding_does_not_extend_below_zero_without_negative_data(
+        self,
+    ) -> None:
+        data = load_data()
+        kr = next(kr for kr in data["krs"] if kr["id"] == "KR-4.2")
+        chart = bd.render_history_chart(kr, data["meta"]["sources"])
+
+        self.assertIn('<polyline class="real"', chart)
+        bottom = bd.CHART_HEIGHT - bd.CHART_BOTTOM
+        y_coords = [
+            float(value)
+            for value in re.findall(r'(?:cy|y1|y2)="(-?[0-9.]+)"', chart)
+        ]
+        for points_attr in re.findall(r'points="([^"]+)"', chart):
+            y_coords.extend(
+                float(pair.split(",")[1]) for pair in points_attr.split()
+            )
+        self.assertTrue(y_coords)
+        self.assertLessEqual(max(y_coords), bottom + 1e-9)
+
+    def test_history_with_fewer_than_two_points_renders_no_chart(self) -> None:
+        data = load_data()
+        kr = next(kr for kr in data["krs"] if kr["id"] == "KR-2.2")
+        kr["history"] = kr["history"][:1]
+        data_path = self.write_data(data)
+
+        code, stderr = self.run_main(data_path)
+
+        self.assertEqual(code, 0, stderr)
+        page = self.out.read_text(encoding="utf-8")
+        self.assertNotIn('class="chart"', cards(page)["kr-2-2"])
+
+    def test_history_validation_rejects_non_ascending_year(self) -> None:
+        data = load_data()
+        kr = next(kr for kr in data["krs"] if kr["id"] == "KR-2.2")
+        kr["history"][1]["year"] = kr["history"][0]["year"]
+        data_path = self.write_data(data)
+
+        code, stderr = self.run_main(data_path)
+
+        self.assertEqual(code, 1)
+        self.assertIn("KR-2.2", stderr)
+        self.assertIn("streng aufsteigend", stderr)
+        self.assertNotIn("Traceback", stderr)
+
+    def test_history_validation_rejects_non_int_year(self) -> None:
+        data = load_data()
+        kr = next(kr for kr in data["krs"] if kr["id"] == "KR-2.2")
+        kr["history"][0]["year"] = "1990"
+        data_path = self.write_data(data)
+
+        code, stderr = self.run_main(data_path)
+
+        self.assertEqual(code, 1)
+        self.assertIn("KR-2.2", stderr)
+        self.assertIn("muss eine Ganzzahl sein", stderr)
+        self.assertNotIn("Traceback", stderr)
 
     def test_invalid_status_aborts_cleanly(self) -> None:
         data = load_data()

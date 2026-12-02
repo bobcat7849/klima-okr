@@ -13,6 +13,7 @@ meta:
     Q-PM26: https://www.bafu.admin.ch/de/newnsb/0x0fdVaborNCilTCosvky
     Q-KG26: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     Q-INV: https://www.bafu.admin.ch/de/treibhausgasinventar
+    Q-INV-XLSX: https://www.bafu.admin.ch/dam/de/sd-web/C71YhQGTyfR7/Tabelle-Inventar-2026_DE.xlsx
     Q-Z30: https://www.bafu.admin.ch/de/klimaziel-2030
     Q-NN: https://www.bafu.admin.ch/de/netto-null-ziel-2050
     Q-CDR: https://www.bafu.admin.ch/de/roadmap-co2-entnahme-und-speicherung
@@ -54,6 +55,43 @@ krs:
     current_value: 40.11
     current_pct_vs_1990: -27.3
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history:
+      - {year: 1990, value: 55.165}
+      - {year: 1991, value: 56.991}
+      - {year: 1992, value: 56.722}
+      - {year: 1993, value: 54.163}
+      - {year: 1994, value: 53.072}
+      - {year: 1995, value: 53.961}
+      - {year: 1996, value: 54.535}
+      - {year: 1997, value: 53.338}
+      - {year: 1998, value: 54.884}
+      - {year: 1999, value: 54.662}
+      - {year: 2000, value: 54.002}
+      - {year: 2001, value: 55.512}
+      - {year: 2002, value: 53.937}
+      - {year: 2003, value: 54.979}
+      - {year: 2004, value: 55.560}
+      - {year: 2005, value: 56.230}
+      - {year: 2006, value: 55.847}
+      - {year: 2007, value: 53.938}
+      - {year: 2008, value: 55.314}
+      - {year: 2009, value: 53.842}
+      - {year: 2010, value: 55.437}
+      - {year: 2011, value: 51.283}
+      - {year: 2012, value: 52.665}
+      - {year: 2013, value: 53.467}
+      - {year: 2014, value: 49.511}
+      - {year: 2015, value: 48.992}
+      - {year: 2016, value: 49.350}
+      - {year: 2017, value: 48.433}
+      - {year: 2018, value: 46.882}
+      - {year: 2019, value: 46.645}
+      - {year: 2020, value: 43.989}
+      - {year: 2021, value: 45.302}
+      - {year: 2022, value: 41.726}
+      - {year: 2023, value: 40.672}
+      - {year: 2024, value: 40.111}
     source_url: https://www.fedlex.admin.ch/eli/cc/2012/855/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -77,6 +115,44 @@ krs:
     current_value: 41.30
     current_pct_vs_1990: -22.3
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 53.171}
+      - {year: 1991, value: 50.818}
+      - {year: 1992, value: 52.390}
+      - {year: 1993, value: 49.528}
+      - {year: 1994, value: 50.679}
+      - {year: 1995, value: 50.360}
+      - {year: 1996, value: 47.800}
+      - {year: 1997, value: 49.186}
+      - {year: 1998, value: 51.854}
+      - {year: 1999, value: 52.462}
+      - {year: 2000, value: 58.852}
+      - {year: 2001, value: 54.787}
+      - {year: 2002, value: 51.617}
+      - {year: 2003, value: 52.499}
+      - {year: 2004, value: 51.708}
+      - {year: 2005, value: 53.510}
+      - {year: 2006, value: 55.005}
+      - {year: 2007, value: 52.915}
+      - {year: 2008, value: 53.319}
+      - {year: 2009, value: 51.748}
+      - {year: 2010, value: 52.700}
+      - {year: 2011, value: 48.998}
+      - {year: 2012, value: 51.692}
+      - {year: 2013, value: 52.185}
+      - {year: 2014, value: 47.327}
+      - {year: 2015, value: 48.497}
+      - {year: 2016, value: 46.198}
+      - {year: 2017, value: 47.711}
+      - {year: 2018, value: 47.646}
+      - {year: 2019, value: 45.118}
+      - {year: 2020, value: 43.694}
+      - {year: 2021, value: 44.662}
+      - {year: 2022, value: 42.191}
+      - {year: 2023, value: 41.556}
+      - {year: 2024, value: 41.300}
     source_url: https://www.fedlex.admin.ch/eli/cc/2012/855/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -146,13 +222,51 @@ krs:
     current_value: 8.84
     current_pct_vs_1990: -47.0
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 16.708}
+      - {year: 1991, value: 18.076}
+      - {year: 1992, value: 18.119}
+      - {year: 1993, value: 17.513}
+      - {year: 1994, value: 16.239}
+      - {year: 1995, value: 17.292}
+      - {year: 1996, value: 18.150}
+      - {year: 1997, value: 16.722}
+      - {year: 1998, value: 17.541}
+      - {year: 1999, value: 16.877}
+      - {year: 2000, value: 15.787}
+      - {year: 2001, value: 17.141}
+      - {year: 2002, value: 16.007}
+      - {year: 2003, value: 17.011}
+      - {year: 2004, value: 16.873}
+      - {year: 2005, value: 17.107}
+      - {year: 2006, value: 16.261}
+      - {year: 2007, value: 14.448}
+      - {year: 2008, value: 15.320}
+      - {year: 2009, value: 14.898}
+      - {year: 2010, value: 16.087}
+      - {year: 2011, value: 12.920}
+      - {year: 2012, value: 14.152}
+      - {year: 2013, value: 15.073}
+      - {year: 2014, value: 11.701}
+      - {year: 2015, value: 12.549}
+      - {year: 2016, value: 13.017}
+      - {year: 2017, value: 12.391}
+      - {year: 2018, value: 11.227}
+      - {year: 2019, value: 11.229}
+      - {year: 2020, value: 10.382}
+      - {year: 2021, value: 11.648}
+      - {year: 2022, value: 9.361}
+      - {year: 2023, value: 9.024}
+      - {year: 2024, value: 8.829}
     source_url: https://www.fedlex.admin.ch/eli/cc/2012/856/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
     status_rule: "Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist <= Pfadwert des Datenjahres; at_risk wenn Ist <= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track."
     status: on_track
     updated: "2026-04-13"
-    notes: "Restlücke zum Deckel ~0.5 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen."
+    notes: "Restlücke zum Deckel ~0.5 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen. Chart-Reihe aus Q-INV-XLSX (2024: 8.829 Mt; yaml-Ist 8.84 Mt, Abweichung dokumentiert); Baseline abgeleitet."
     milestones:
       - year: 2035
         value: 5.68
@@ -182,6 +296,44 @@ krs:
     current_value: 13.42
     current_pct_vs_1990: -9.9
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 14.894}
+      - {year: 1991, value: 15.365}
+      - {year: 1992, value: 15.685}
+      - {year: 1993, value: 14.601}
+      - {year: 1994, value: 14.765}
+      - {year: 1995, value: 14.441}
+      - {year: 1996, value: 14.494}
+      - {year: 1997, value: 15.063}
+      - {year: 1998, value: 15.271}
+      - {year: 1999, value: 15.863}
+      - {year: 2000, value: 16.105}
+      - {year: 2001, value: 15.805}
+      - {year: 2002, value: 15.738}
+      - {year: 2003, value: 15.887}
+      - {year: 2004, value: 15.916}
+      - {year: 2005, value: 15.989}
+      - {year: 2006, value: 16.110}
+      - {year: 2007, value: 16.428}
+      - {year: 2008, value: 16.771}
+      - {year: 2009, value: 16.568}
+      - {year: 2010, value: 16.459}
+      - {year: 2011, value: 16.266}
+      - {year: 2012, value: 16.391}
+      - {year: 2013, value: 16.303}
+      - {year: 2014, value: 16.203}
+      - {year: 2015, value: 15.465}
+      - {year: 2016, value: 15.312}
+      - {year: 2017, value: 15.045}
+      - {year: 2018, value: 15.055}
+      - {year: 2019, value: 15.004}
+      - {year: 2020, value: 13.711}
+      - {year: 2021, value: 13.884}
+      - {year: 2022, value: 13.715}
+      - {year: 2023, value: 13.731}
+      - {year: 2024, value: 13.423}
     source_url: https://www.fedlex.admin.ch/eli/cc/2012/856/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -218,6 +370,44 @@ krs:
     current_value: 8.94
     current_pct_vs_1990: -32.6
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 13.265}
+      - {year: 1991, value: 13.441}
+      - {year: 1992, value: 12.897}
+      - {year: 1993, value: 12.184}
+      - {year: 1994, value: 12.315}
+      - {year: 1995, value: 12.339}
+      - {year: 1996, value: 12.145}
+      - {year: 1997, value: 11.955}
+      - {year: 1998, value: 12.425}
+      - {year: 1999, value: 12.324}
+      - {year: 2000, value: 12.345}
+      - {year: 2001, value: 12.724}
+      - {year: 2002, value: 12.364}
+      - {year: 2003, value: 12.317}
+      - {year: 2004, value: 12.910}
+      - {year: 2005, value: 13.156}
+      - {year: 2006, value: 13.453}
+      - {year: 2007, value: 12.957}
+      - {year: 2008, value: 13.017}
+      - {year: 2009, value: 12.366}
+      - {year: 2010, value: 12.892}
+      - {year: 2011, value: 12.152}
+      - {year: 2012, value: 12.021}
+      - {year: 2013, value: 12.167}
+      - {year: 2014, value: 11.614}
+      - {year: 2015, value: 11.082}
+      - {year: 2016, value: 11.205}
+      - {year: 2017, value: 11.220}
+      - {year: 2018, value: 11.025}
+      - {year: 2019, value: 11.040}
+      - {year: 2020, value: 10.628}
+      - {year: 2021, value: 10.639}
+      - {year: 2022, value: 9.778}
+      - {year: 2023, value: 9.117}
+      - {year: 2024, value: 8.943}
     source_url: https://www.fedlex.admin.ch/eli/cc/2012/856/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -254,13 +444,51 @@ krs:
     current_value: 8.91
     current_pct_vs_1990: -13.0
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 10.283}
+      - {year: 1991, value: 10.092}
+      - {year: 1992, value: 10.004}
+      - {year: 1993, value: 9.848}
+      - {year: 1994, value: 9.736}
+      - {year: 1995, value: 9.874}
+      - {year: 1996, value: 9.726}
+      - {year: 1997, value: 9.580}
+      - {year: 1998, value: 9.630}
+      - {year: 1999, value: 9.580}
+      - {year: 2000, value: 9.748}
+      - {year: 2001, value: 9.822}
+      - {year: 2002, value: 9.809}
+      - {year: 2003, value: 9.745}
+      - {year: 2004, value: 9.844}
+      - {year: 2005, value: 9.961}
+      - {year: 2006, value: 10.008}
+      - {year: 2007, value: 10.091}
+      - {year: 2008, value: 10.194}
+      - {year: 2009, value: 9.996}
+      - {year: 2010, value: 9.987}
+      - {year: 2011, value: 9.931}
+      - {year: 2012, value: 10.090}
+      - {year: 2013, value: 9.914}
+      - {year: 2014, value: 9.981}
+      - {year: 2015, value: 9.885}
+      - {year: 2016, value: 9.806}
+      - {year: 2017, value: 9.767}
+      - {year: 2018, value: 9.563}
+      - {year: 2019, value: 9.362}
+      - {year: 2020, value: 9.259}
+      - {year: 2021, value: 9.120}
+      - {year: 2022, value: 8.863}
+      - {year: 2023, value: 8.790}
+      - {year: 2024, value: 8.906}
     source_url: https://www.fedlex.admin.ch/eli/cc/2012/856/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
     status_rule: "Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist <= Pfadwert des Datenjahres; at_risk wenn Ist <= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track."
     status: off_track
     updated: "2026-04-13"
-    notes: "Restlücke zum Deckel ~1.2 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen."
+    notes: "Restlücke zum Deckel ~1.2 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen. Chart-Reihe aus Q-INV-XLSX (1990: 10.283 Mt; yaml-Baseline 10.2 Mt, Abweichung dokumentiert); Baseline abgeleitet."
     milestones:
       - year: 2035
         value: 6.83
@@ -282,6 +510,44 @@ krs:
     current_value: 6.61
     current_pct_vs_1990: -15.1
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 7.786}
+      - {year: 1991, value: 7.729}
+      - {year: 1992, value: 7.659}
+      - {year: 1993, value: 7.625}
+      - {year: 1994, value: 7.586}
+      - {year: 1995, value: 7.605}
+      - {year: 1996, value: 7.438}
+      - {year: 1997, value: 7.235}
+      - {year: 1998, value: 7.206}
+      - {year: 1999, value: 7.120}
+      - {year: 2000, value: 7.170}
+      - {year: 2001, value: 7.176}
+      - {year: 2002, value: 7.069}
+      - {year: 2003, value: 6.931}
+      - {year: 2004, value: 6.911}
+      - {year: 2005, value: 7.031}
+      - {year: 2006, value: 6.995}
+      - {year: 2007, value: 7.058}
+      - {year: 2008, value: 7.135}
+      - {year: 2009, value: 7.045}
+      - {year: 2010, value: 7.070}
+      - {year: 2011, value: 6.986}
+      - {year: 2012, value: 7.075}
+      - {year: 2013, value: 6.902}
+      - {year: 2014, value: 6.970}
+      - {year: 2015, value: 6.873}
+      - {year: 2016, value: 6.900}
+      - {year: 2017, value: 6.901}
+      - {year: 2018, value: 6.761}
+      - {year: 2019, value: 6.677}
+      - {year: 2020, value: 6.631}
+      - {year: 2021, value: 6.676}
+      - {year: 2022, value: 6.505}
+      - {year: 2023, value: 6.481}
+      - {year: 2024, value: 6.607}
     source_url: https://www.bafu.admin.ch/dam/de/sd-web/gQcW7u9pY41b/engl_Swiss-NDC_2025.pdf
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -310,6 +576,43 @@ krs:
     current_value: 40.11
     current_pct_vs_1990: -27.3
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history:
+      - {year: 1990, value: 55.165}
+      - {year: 1991, value: 56.991}
+      - {year: 1992, value: 56.722}
+      - {year: 1993, value: 54.163}
+      - {year: 1994, value: 53.072}
+      - {year: 1995, value: 53.961}
+      - {year: 1996, value: 54.535}
+      - {year: 1997, value: 53.338}
+      - {year: 1998, value: 54.884}
+      - {year: 1999, value: 54.662}
+      - {year: 2000, value: 54.002}
+      - {year: 2001, value: 55.512}
+      - {year: 2002, value: 53.937}
+      - {year: 2003, value: 54.979}
+      - {year: 2004, value: 55.560}
+      - {year: 2005, value: 56.230}
+      - {year: 2006, value: 55.847}
+      - {year: 2007, value: 53.938}
+      - {year: 2008, value: 55.314}
+      - {year: 2009, value: 53.842}
+      - {year: 2010, value: 55.437}
+      - {year: 2011, value: 51.283}
+      - {year: 2012, value: 52.665}
+      - {year: 2013, value: 53.467}
+      - {year: 2014, value: 49.511}
+      - {year: 2015, value: 48.992}
+      - {year: 2016, value: 49.350}
+      - {year: 2017, value: 48.433}
+      - {year: 2018, value: 46.882}
+      - {year: 2019, value: 46.645}
+      - {year: 2020, value: 43.989}
+      - {year: 2021, value: 45.302}
+      - {year: 2022, value: 41.726}
+      - {year: 2023, value: 40.672}
+      - {year: 2024, value: 40.111}
     source_url: https://www.bafu.admin.ch/dam/de/sd-web/gQcW7u9pY41b/engl_Swiss-NDC_2025.pdf
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -333,6 +636,44 @@ krs:
     current_value: 41.30
     current_pct_vs_1990: -22.3
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 53.171}
+      - {year: 1991, value: 50.818}
+      - {year: 1992, value: 52.390}
+      - {year: 1993, value: 49.528}
+      - {year: 1994, value: 50.679}
+      - {year: 1995, value: 50.360}
+      - {year: 1996, value: 47.800}
+      - {year: 1997, value: 49.186}
+      - {year: 1998, value: 51.854}
+      - {year: 1999, value: 52.462}
+      - {year: 2000, value: 58.852}
+      - {year: 2001, value: 54.787}
+      - {year: 2002, value: 51.617}
+      - {year: 2003, value: 52.499}
+      - {year: 2004, value: 51.708}
+      - {year: 2005, value: 53.510}
+      - {year: 2006, value: 55.005}
+      - {year: 2007, value: 52.915}
+      - {year: 2008, value: 53.319}
+      - {year: 2009, value: 51.748}
+      - {year: 2010, value: 52.700}
+      - {year: 2011, value: 48.998}
+      - {year: 2012, value: 51.692}
+      - {year: 2013, value: 52.185}
+      - {year: 2014, value: 47.327}
+      - {year: 2015, value: 48.497}
+      - {year: 2016, value: 46.198}
+      - {year: 2017, value: 47.711}
+      - {year: 2018, value: 47.646}
+      - {year: 2019, value: 45.118}
+      - {year: 2020, value: 43.694}
+      - {year: 2021, value: 44.662}
+      - {year: 2022, value: 42.191}
+      - {year: 2023, value: 41.556}
+      - {year: 2024, value: 41.300}
     source_url: https://www.fedlex.admin.ch/eli/cc/2023/655/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -393,22 +734,60 @@ krs:
     description: "Die Netto-Bilanz inkl. LULUCF, intl. Luft-/Seeschifffahrt und CDR erreicht 2050 null (KlG Art. 3.1)."
     unit: "Mt CO2eq"
     basis: "netto inkl. LULUCF, intl. Luft-/Seeschifffahrt und CDR"
-    baseline_value: 59.0
+    baseline_value: 56.321
     baseline_year: 1990
     baseline_derived: true
     target_value: 0
     target_year: 2050
     target_derived: false
-    current_value: 46.8
+    current_value: 46.846
     current_pct_vs_1990: null
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history_derived: true
+    history:
+      - {year: 1990, value: 56.321}
+      - {year: 1991, value: 53.887}
+      - {year: 1992, value: 55.656}
+      - {year: 1993, value: 52.930}
+      - {year: 1994, value: 54.194}
+      - {year: 1995, value: 54.096}
+      - {year: 1996, value: 51.681}
+      - {year: 1997, value: 53.216}
+      - {year: 1998, value: 56.067}
+      - {year: 1999, value: 56.987}
+      - {year: 2000, value: 63.587}
+      - {year: 2001, value: 59.251}
+      - {year: 2002, value: 55.731}
+      - {year: 2003, value: 56.200}
+      - {year: 2004, value: 55.198}
+      - {year: 2005, value: 57.061}
+      - {year: 2006, value: 58.732}
+      - {year: 2007, value: 56.896}
+      - {year: 2008, value: 57.617}
+      - {year: 2009, value: 55.850}
+      - {year: 2010, value: 57.018}
+      - {year: 2011, value: 53.614}
+      - {year: 2012, value: 56.409}
+      - {year: 2013, value: 56.956}
+      - {year: 2014, value: 52.117}
+      - {year: 2015, value: 53.460}
+      - {year: 2016, value: 51.398}
+      - {year: 2017, value: 53.071}
+      - {year: 2018, value: 53.323}
+      - {year: 2019, value: 50.867}
+      - {year: 2020, value: 45.776}
+      - {year: 2021, value: 47.014}
+      - {year: 2022, value: 46.423}
+      - {year: 2023, value: 46.622}
+      - {year: 2024, value: 46.846}
     source_url: https://www.fedlex.admin.ch/eli/cc/2023/655/de
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
     status_rule: "Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist <= Pfadwert des Datenjahres; at_risk wenn Ist <= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track."
     status: off_track
     updated: "2026-04-13"
-    notes: "Ist ~46.8 Mt (abgeleitet: 41.30 + 5.5 − 0.0007); erforderliche Rate ~1.8 Mt/a ab 2024 (abgeleitet). 1990-Wert intl. aus Vintage ergänzen (OF-2). KlG Art. 3.2 (netto-negativ nach 2050) als Meilenstein beobachten."
+    notes: "Baseline 56.321 Mt† (1990) aus Q-INV-XLSX 1990-Werten (netto + intl. Luft-/Seeschifffahrt − industrielle NET-Entnahmen); Ist 46.846 Mt† (2024, gleiche Rechnung); erforderliche Rate ~1.8 Mt/a ab 2024 (abgeleitet). OF-2 beantwortet (intl. 1990 aus dem April-2026-Workbook). KlG Art. 3.2 (netto-negativ nach 2050) als Meilenstein beobachten. Chart-Reihe† aus Q-INV-XLSX: netto + intl. Luft-/Seeschifffahrt − industrielle NET-Entnahmen (jedes Jahr abgeleitet)."
 
   - id: KR-4.3
     objective: O4
@@ -425,6 +804,43 @@ krs:
     current_value: 40.11
     current_pct_vs_1990: -27.3
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history:
+      - {year: 1990, value: 55.165}
+      - {year: 1991, value: 56.991}
+      - {year: 1992, value: 56.722}
+      - {year: 1993, value: 54.163}
+      - {year: 1994, value: 53.072}
+      - {year: 1995, value: 53.961}
+      - {year: 1996, value: 54.535}
+      - {year: 1997, value: 53.338}
+      - {year: 1998, value: 54.884}
+      - {year: 1999, value: 54.662}
+      - {year: 2000, value: 54.002}
+      - {year: 2001, value: 55.512}
+      - {year: 2002, value: 53.937}
+      - {year: 2003, value: 54.979}
+      - {year: 2004, value: 55.560}
+      - {year: 2005, value: 56.230}
+      - {year: 2006, value: 55.847}
+      - {year: 2007, value: 53.938}
+      - {year: 2008, value: 55.314}
+      - {year: 2009, value: 53.842}
+      - {year: 2010, value: 55.437}
+      - {year: 2011, value: 51.283}
+      - {year: 2012, value: 52.665}
+      - {year: 2013, value: 53.467}
+      - {year: 2014, value: 49.511}
+      - {year: 2015, value: 48.992}
+      - {year: 2016, value: 49.350}
+      - {year: 2017, value: 48.433}
+      - {year: 2018, value: 46.882}
+      - {year: 2019, value: 46.645}
+      - {year: 2020, value: 43.989}
+      - {year: 2021, value: 45.302}
+      - {year: 2022, value: 41.726}
+      - {year: 2023, value: 40.672}
+      - {year: 2024, value: 40.111}
     source_url: https://www.bafu.admin.ch/dam/de/sd-web/gQcW7u9pY41b/engl_Swiss-NDC_2025.pdf
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -448,6 +864,43 @@ krs:
     current_value: 1.19
     current_pct_vs_1990: null
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history:
+      - {year: 1990, value: -1.994}
+      - {year: 1991, value: -6.173}
+      - {year: 1992, value: -4.333}
+      - {year: 1993, value: -4.634}
+      - {year: 1994, value: -2.393}
+      - {year: 1995, value: -3.601}
+      - {year: 1996, value: -6.735}
+      - {year: 1997, value: -4.151}
+      - {year: 1998, value: -3.030}
+      - {year: 1999, value: -2.200}
+      - {year: 2000, value: 4.850}
+      - {year: 2001, value: -0.725}
+      - {year: 2002, value: -2.320}
+      - {year: 2003, value: -2.479}
+      - {year: 2004, value: -3.852}
+      - {year: 2005, value: -2.719}
+      - {year: 2006, value: -0.841}
+      - {year: 2007, value: -1.023}
+      - {year: 2008, value: -1.995}
+      - {year: 2009, value: -2.094}
+      - {year: 2010, value: -2.737}
+      - {year: 2011, value: -2.285}
+      - {year: 2012, value: -0.974}
+      - {year: 2013, value: -1.282}
+      - {year: 2014, value: -2.183}
+      - {year: 2015, value: -0.495}
+      - {year: 2016, value: -3.152}
+      - {year: 2017, value: -0.722}
+      - {year: 2018, value: 0.764}
+      - {year: 2019, value: -1.527}
+      - {year: 2020, value: -0.294}
+      - {year: 2021, value: -0.640}
+      - {year: 2022, value: 0.465}
+      - {year: 2023, value: 0.884}
+      - {year: 2024, value: 1.189}
     source_url: https://www.bafu.admin.ch/de/netto-null-ziel-2050
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -471,6 +924,43 @@ krs:
     current_value: 0.000705
     current_pct_vs_1990: null
     data_year: 2024
+    history_source: Q-INV-XLSX
+    history:
+      - {year: 1990, value: 0.0}
+      - {year: 1991, value: 0.0}
+      - {year: 1992, value: 0.0}
+      - {year: 1993, value: 0.0}
+      - {year: 1994, value: 0.0}
+      - {year: 1995, value: 0.0}
+      - {year: 1996, value: 0.0}
+      - {year: 1997, value: 0.0}
+      - {year: 1998, value: 0.0}
+      - {year: 1999, value: 0.0}
+      - {year: 2000, value: 0.0}
+      - {year: 2001, value: 0.0}
+      - {year: 2002, value: 0.0}
+      - {year: 2003, value: 0.0}
+      - {year: 2004, value: 0.0}
+      - {year: 2005, value: 0.0}
+      - {year: 2006, value: 0.0}
+      - {year: 2007, value: 0.0}
+      - {year: 2008, value: 0.0}
+      - {year: 2009, value: 0.0}
+      - {year: 2010, value: 0.0}
+      - {year: 2011, value: 0.0}
+      - {year: 2012, value: 0.0}
+      - {year: 2013, value: 0.0}
+      - {year: 2014, value: 0.0}
+      - {year: 2015, value: 0.0}
+      - {year: 2016, value: 0.0}
+      - {year: 2017, value: 0.0}
+      - {year: 2018, value: 0.0}
+      - {year: 2019, value: 0.0}
+      - {year: 2020, value: 0.0}
+      - {year: 2021, value: 0.0}
+      - {year: 2022, value: 0.000058}
+      - {year: 2023, value: 0.000131}
+      - {year: 2024, value: 0.000705}
     source_url: https://www.bafu.admin.ch/de/roadmap-co2-entnahme-und-speicherung
     source_url_data: https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf
     source_key_data: Q-KG26
@@ -478,4 +968,4 @@ krs:
     status: off_track
     updated: "2026-04-13"
     manual_tracking: true
-    notes: "Manuelle jährliche Erfassung; erster inventarisierter Wert 705 t (Recyclingbeton). Erforderlicher Aufbau ~0.46 Mt/a ab 2024 (abgeleitet); zusätzlich bis 2 Mt für die intl. Luftfahrt."
+    notes: "Vorzeichenkonvention Inventar (Entnahmen negativ) hier als positive Volumina übernommen. Manuelle jährliche Erfassung; erster inventarisierter Wert 705 t (Recyclingbeton). Erforderlicher Aufbau ~0.46 Mt/a ab 2024 (abgeleitet); zusätzlich bis 2 Mt für die intl. Luftfahrt."

@@ -13,6 +13,7 @@
 | Q-PM26 | BAFU-Pressemeldung Inventar, 13.04.2026 | https://www.bafu.admin.ch/de/newnsb/0x0fdVaborNCilTCosvky |
 | Q-KG26 | Kenngrössen 2026-07 (PDF, Reihe 1990–2024) | https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf |
 | Q-INV | THG-Inventar (jährlich Mitte April) | https://www.bafu.admin.ch/de/treibhausgasinventar |
+| Q-INV-XLSX | Inventar-Tabelle 2026 (XLSX, Stand April 2026; Reihen 1990–2024) | https://www.bafu.admin.ch/dam/de/sd-web/C71YhQGTyfR7/Tabelle-Inventar-2026_DE.xlsx |
 | Q-Z30 | Zielerreichung 2030 | https://www.bafu.admin.ch/de/klimaziel-2030 |
 | Q-NN | Netto-Null-Ziel 2050 | https://www.bafu.admin.ch/de/netto-null-ziel-2050 |
 | Q-CDR | Roadmap CO2-Entnahme und -Speicherung | https://www.bafu.admin.ch/de/roadmap-co2-entnahme-und-speicherung |
@@ -50,6 +51,10 @@
 ### †-Konvention und Vintage-Regel
 
 `†` markiert **abgeleitete** Werte (Rechnung aus amtlichen Zahlen, kein amtlicher Einzelwert). Alle Werte stammen aus derselben April-Vintage; nie neue %-Werte mit alten Mt-Werten mischen.
+
+### Jahresreihen (Charts)
+
+Jahresreihen 1990–2024 aus Q-INV-XLSX tragen KR-1.1, 1.2, 2.1–2.5, 3.1, 3.2, 4.2, 4.3 und 5.1; je Karte steht der reale Verlauf (durchgezogen) gegen den idealen linearen Pfad (gestrichelt). Sektor-Mapping (Inventar-Kategorien): Gebäude = 1A4a+1A4b; Verkehr = 1A3+1A5; Industrie = 1A1+1A2+1B+Kat. 2 − F-Gase; Landwirtschaft = Kat. 3+1A4c; Übrige = Kat. 3+1A4c+Kat. 5+F-Gase (berechnet); KR-4.2 = netto + intl. Luft-/Seeschifffahrt − industrielle NET-Entnahmen (berechnet†). Dokumentierte Abweichungen: Übrige 1990 10.283 Mt statt 10.2 Mt (yaml-Baseline abgeleitet), Gebäude 2024 8.829 Mt statt 8.84 Mt. Die yaml-Baselines bleiben unverändert; die Charts plotten die Reihe unverändert.
 
 ## 2. Übersicht
 
@@ -192,9 +197,9 @@ Hinweise: Das NDC-2035-Budget 106.8 Mt deutet auf eine 1990-Referenz von ~61 Mt�
 
 #### KR-4.2 — Netto-Bilanz null inkl. LULUCF, intl. Luft-/Seeschifffahrt und CDR
 - Einheit/Basis: Mt CO2eq · netto inkl. LULUCF, intl. Luft-/Seeschifffahrt und CDR
-- Baseline: ~59 Mt† (1990; intl.-Wert aus Vintage ergänzen, OF-2) — Q-KG26
+- Baseline: 56.321 Mt† (1990; netto + intl. − NET aus Q-INV-XLSX; OF-2 beantwortet) — Q-KG26
 - Ziel: ≤ 0, 2050 — Q-KLG, Art. 3.1
-- Ist: ~46.8 Mt† (41.30 + 5.5 − 0.0007), Datenjahr 2024
+- Ist: 46.846 Mt† (2024; netto + intl. − NET aus Q-INV-XLSX), Datenjahr 2024
 - Abgeleitet†: erforderliche Rate ~1.8 Mt/a ab 2024; Baseline enthält intl. Anteil†
 - Statusregel: A
 - Status: off_track
@@ -240,7 +245,7 @@ Hinweise: KR-5.2 ist der vom Datenbestand geforderte **manuelle/jährliche** Ver
 | OF | Frage | Betroffene KRs | Wo amtlich beantwortet |
 |---|---|---|---|
 | OF-1 | Zählbasis intl. Luft-/Seefahrt beim 2040-Etappenziel und im NDC-2035-Budget | KR-3.1, KR-3.2 | Q-Z30 / Q-NDC |
-| OF-2 | 1990-Wert intl. Luft-/Seeschifffahrt für KR-4.2-Baseline aus Vintage ergänzen | KR-4.2 | Q-KG26 |
+| OF-2 | 1990-Wert intl. Luft-/Seeschifffahrt für KR-4.2-Baseline aus Vintage ergänzen — **beantwortet:** intl. 1990 aus dem April-2026-Workbook (Q-INV-XLSX) | KR-4.2 | Q-KG26 |
 | OF-3 | Exakte Definition des geprüften Stufenfensters 2021–2024 aus Q-Z30 übernehmen; Jahreswerte 2021–2024 aus Q-KG26 für KR-1.3-Restschnitt | KR-1.3 | Q-Z30 / Q-KG26 |
 | OF-4 | Zählkonvention industrieller CDR in der amtlichen Prüfgrundlage, sobald BAFU einen CDR-Indikator führt | KR-5.2 | Q-INV / Q-CDR |
 | OF-5 | Prüfgrundlage «inkl. LULUCF» bei Erstbefüllung gegen Q-Z30 bestätigen | KR-1.2, 3.2, 3.3, 4.1 | Q-Z30 |
@@ -254,10 +259,10 @@ Hinweise: KR-5.2 ist der vom Datenbestand geforderte **manuelle/jährliche** Ver
 - **Fenster-Rechenproben†:** KR-3.3 linearer Pfad 2024→2040 Ø ~21.2 > 19.1 Mt/a†; KR-4.1 linearer Pfad 2040→2050 Ø ~6.6 > 5.85 Mt/a†.
 - **NDC-Budget†:** 106.8 Mt / 5 Jahre / 0.35 ⇒ 1990-Referenz ≈ 61 Mt† (brutto + intl.; OF-1).
 - **Restemissions-Raten†:** KR-4.2 ~1.8 Mt/a; KR-4.3 ~1.0 Mt/a; KR-5.2 ~0.46 Mt/a ab 2024.
-- **KR-4.2-Ist†:** 41.30 + 5.5 − 0.0007 = 46.8 Mt.
+- **KR-4.2-Ist†:** 46.846 Mt (2024); Baseline 56.321 Mt (1990) — Q-INV-XLSX (netto + intl. − NET).
 
 ## 6. Änderungsprotokoll
 
 | Datum | Vintage | Datenjahr | Änderungen (KRs, Neuberechnungen, beantwortete OFs) |
 |---|---|---|---|
-| 2026-12-02 | 2026-04-13 | 2024 | Erstfassung (17 KRs) |
+| 2026-12-02 | 2026-04-13 | 2024 | Erstfassung (17 KRs); KR-4.2-Baseline/Ist aus Q-INV-XLSX (OF-2 beantwortet); KR-5.2-Chart-Reihe ergänzt |
