@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>klima-okr — Dashboard</title>
+<style>
+:root {
+  --bg: #f3f5f7;
+  --card: #ffffff;
+  --ink: #1f2328;
+  --muted: #5b6570;
+  --line: #d9e0e6;
+  --accent: #0b6bcb;
+  --green: #1a7f37;
+  --green-bg: #e6f4ea;
+  --yellow: #8a6100;
+  --yellow-bg: #fff4ce;
+  --red: #b42318;
+  --red-bg: #fde8e7;
+  --blue: #0b5cad;
+  --blue-bg: #e5f0fb;
+  --grey: #5b6570;
+  --grey-bg: #eceff2;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+.page-head {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.brandline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.brand { font-weight: 700; color: var(--ink); letter-spacing: 0.08em; }
+h1 {
+  margin: 10px 0 6px;
+  font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+.lede { margin: 0 0 18px; color: var(--muted); max-width: 70ch; }
+.status-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 20px; }
+.status-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.kpi {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fbfcfd;
+}
+.kpi-label { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi-value { display: block; font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+.kpi-sub { display: block; color: var(--muted); font-size: 0.78rem; }
+.meta-line { margin: 4px 0; color: var(--muted); font-size: 0.86rem; }
+.legend { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; }
+.objective { margin-top: 34px; }
+.obj-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 10px;
+}
+.obj-id { margin: 0; color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; }
+h2 { margin: 2px 0 0; font-size: 1.35rem; line-height: 1.25; }
+.obj-counts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 16px; color: var(--muted); font-size: 0.82rem; }
+.obj-counts .count { display: inline-flex; align-items: center; gap: 6px; }
+.obj-counts .count::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.obj-counts .count.on_track { color: var(--green); }
+.obj-counts .count.at_risk { color: var(--yellow); }
+.obj-counts .count.off_track { color: var(--red); }
+.obj-counts .count.achieved { color: var(--blue); }
+.obj-counts .count.pending { color: var(--grey); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.kr-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kr-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.kr-id { margin: 0; color: var(--muted); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; }
+h3 { margin: 2px 0 0; font-size: 1rem; line-height: 1.35; }
+.kr-meta { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.values div { min-width: 0; }
+.values dt { color: var(--muted); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.values dd { margin: 1px 0 0; font-weight: 650; font-size: 0.95rem; }
+.values small { display: block; color: var(--muted); font-weight: 400; font-size: 0.72rem; }
+.dag { color: #8a6100; font-weight: 700; cursor: help; }
+.progress { margin-top: 2px; }
+.track { height: 11px; background: var(--grey-bg); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; border-radius: 999px; background: var(--accent); }
+.fill.on_track { background: var(--green); }
+.fill.at_risk { background: #bf8700; }
+.fill.off_track { background: var(--red); }
+.fill.achieved { background: var(--blue); }
+.fill.pending { background: var(--grey); }
+.scale { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--muted); font-size: 0.68rem; }
+.scale .current { color: var(--ink); font-weight: 700; }
+.progress-label { margin: 2px 0 0; text-align: right; color: var(--muted); font-size: 0.74rem; font-weight: 600; }
+.muted { color: var(--muted); font-size: 0.8rem; margin: 0; }
+.sources { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 0.78rem; }
+.sources span { color: var(--muted); }
+.updated { margin: 0; color: var(--muted); font-size: 0.74rem; }
+details { border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.8rem; }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+details p { margin: 8px 0 4px; }
+details ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-sm { font-size: 0.7rem; padding: 2px 7px; }
+.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.on_track { color: var(--green); background: var(--green-bg); }
+.badge.at_risk { color: var(--yellow); background: var(--yellow-bg); }
+.badge.off_track { color: var(--red); background: var(--red-bg); }
+.badge.achieved { color: var(--blue); background: var(--blue-bg); }
+.badge.pending { color: var(--grey); background: var(--grey-bg); }
+.table-title { margin: 24px 0 8px; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 0.84rem; }
+th, td { text-align: left; padding: 8px 10px; vertical-align: top; }
+th { background: #f8fafb; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--line); }
+td { border-top: 1px solid var(--line); }
+tbody tr:first-child td { border-top: 0; }
+.t-title { color: var(--muted); font-size: 0.76rem; }
+.page-foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.78rem; }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .values { grid-template-columns: 1fr; }
+  .obj-head { flex-direction: column; }
+  .page { padding: 16px 12px 40px; }
+  .page-head { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="page-head">
+  <div class="brandline">
+    <span class="brand">klima-okr</span>
+    <span>Vintage 13.04.2026 · Datenjahr 2024</span>
+  </div>
+  <h1>Schweiz auf dem Weg zum Netto-Null-Ziel 2050</h1>
+  <p class="lede">OKR-Dashboard zu den Schweizer Klimazielen 2030, 2035, 2040 und 2050 — Status, Pfad und offene Rechenproben.</p>
+  <div class="status-row">
+    <span class="status-label">Gesamtstatus</span>
+    <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi">
+      <span class="kpi-label">THG brutto 2024</span>
+      <span class="kpi-value">40.11 Mt</span>
+      <span class="kpi-sub">−27.3 % ggü. 1990</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">THG netto 2024</span>
+      <span class="kpi-value">41.3 Mt</span>
+      <span class="kpi-sub">−22.3 % ggü. 1990</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Pro Kopf 2024</span>
+      <span class="kpi-value">4.5 t</span>
+      <span class="kpi-sub">CO2eq pro Person</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Lücke 2030</span>
+      <span class="kpi-value">~12.5 Mt <span class="dag" title="abgeleiteter Wert">†</span></span>
+      <span class="kpi-sub">bis zum −50 %-Ziel</span>
+    </div>
+  </div>
+  <p class="meta-line">Datenjahr 2024 = Publikationsjahr 2026 − 2 · Nächstes Update: April 2027 · <a href="https://www.bafu.admin.ch/de/treibhausgasinventar">Q-INV · THG-Inventar</a></p>
+  <p class="legend"><span class="dag">†</span> abgeleiteter Wert (Rechnung aus amtlichen Zahlen). Status «at_risk» = bis 5 % über dem linearen Pfad (Konvention).</p>
+</header>
+
+<main>
+
+<section class="objective" id="o1">
+  <div class="obj-head">
+    <div>
+      <p class="obj-id">O1</p>
+      <h2>Die Schweiz halbiert ihre Gesamtemissionen bis 2030 (CO2-Gesetz)</h2>
+    </div>
+    <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+  </div>
+  <p class="obj-counts"><span class="count off_track">3× nicht auf Kurs</span> <span class="count achieved">1× erfüllt</span></p>
+  <div class="cards">
+    
+    <article class="kr-card" id="kr-1-1">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-1.1</p>
+          <h3>THG-Emissionen brutto ggü. 1990 mindestens halbieren</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; ohne LULUCF, ohne intl. Luft-/Seeschifffahrt</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>55.17</dd></div>
+      <div><dt>Ist 2024</dt><dd>40.11<small>−27.3 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2030</dt><dd>≤ 27.585 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 55 Prozent">
+        <div class="fill off_track" style="width: 54.6%"></div>
+      </div>
+      <div class="scale">
+        <span>55.17 (1990)</span>
+        <span class="current">40.11 (2024)</span>
+        <span>≤ 27.585 (2030)</span>
+      </div>
+      <p class="progress-label">55 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/855/de">Q-CO2G</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Lücke zum Ziel ~12.5 Mt (abgeleitet); erforderliche Rate 2025–2030 ~2.1 Mt/a (abgeleitet); Pfadwert 2024: 31.7 Mt (abgeleitet).</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-1-2">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-1.2</p>
+          <h3>Zielerreichung auf amtlicher Prüfgrundlage (netto inkl. LULUCF)</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · netto inkl. LULUCF, ohne intl. Luft-/Seeschifffahrt (amtliche Prüfgrundlage)</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>53.18 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>41.3<small>−22.3 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2030</dt><dd>≤ 26.59 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 45 Prozent">
+        <div class="fill off_track" style="width: 44.7%"></div>
+      </div>
+      <div class="scale">
+        <span>53.18 (1990)</span>
+        <span class="current">41.3 (2024)</span>
+        <span>≤ 26.59 (2030)</span>
+      </div>
+      <p class="progress-label">45 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/855/de">Q-CO2G</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Lücke ~14.7 Mt (abgeleitet); Rate ~2.45 Mt/a (abgeleitet); Pfadwert 2024: 30.6 Mt (abgeleitet).</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-1-3">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-1.3</p>
+          <h3>Durchschnittsziel Ø 2021–2030 mindestens −35 %</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq (kumuliert 2021–2030) · brutto; Budgetfenster 2021–2030, Baseline als Jahreswert</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>55.17</dd></div>
+      <div><dt>Ist 2024</dt><dd>—</dd></div>
+      <div><dt>Ziel 2030</dt><dd>≤ 358.6 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      <p class="muted">Noch kein Ist-Wert für den Fortschritt (Fenster bzw. Berechnung offen).</p>
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/855/de">Q-CO2G</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/de/newnsb/0x0fdVaborNCilTCosvky">Q-PM26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel B: Fenster-Durchschnitt; on_track, wenn erforderlicher Restdurchschnitt ≥ Durchschnitt des linearen Pfads des Punktziel-KR über die Restjahre; sonst off_track; pending, bis Fenster bzw. Berechnung eröffnet.</p>
+        <p><strong>Hinweise:</strong> Stufenfenster 2021–2024 amtlich um 0.13 Mt verfehlt (Zertifikate nicht verfügbar; inländische Reduktion erfüllt). Exakter Restschnitt mit Jahreswerten 2021–2024 aus Q-KG26 bei Erstbefüllung (OF-3).</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-1-4">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-1.4</p>
+          <h3>Reduktion zu mindestens zwei Dritteln im Inland</h3>
+        </div>
+        <span class="badge achieved"><span class="dot" aria-hidden="true"></span>erfüllt</span>
+      </div>
+      <p class="kr-meta">% Inlandanteil · ohne LULUCF; laufende Prüfung</p>
+      
+    <dl class="values">
+      <div><dt>Baseline</dt><dd>—</dd></div>
+      <div><dt>Ist 2024</dt><dd>—</dd></div>
+      <div><dt>Ziel 2030</dt><dd>≥ 66.7</dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 100 Prozent">
+        <div class="fill achieved" style="width: 100.0%"></div>
+      </div>
+      <p class="progress-label">erfüllt</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/856/de">Q-CO2V</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/de/klimaziel-2030">Q-Z30</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel C: binär gemäss jährlicher amtlicher BAFU-Einschätzung.</p>
+        <p><strong>Hinweise:</strong> Erfüllt 2021–2024 (BAFU); jährlich neu prüfen. Ziel gilt laufend (Zielhorizont 2030). Kein amtlicher Baseline-Wert (Anteilsregel).</p>
+        
+        
+      </details>
+    </article>
+    
+  </div>
+  <h3 class="table-title">Übersicht</h3>
+  
+    <table class="summary">
+      <thead><tr><th>KR</th><th>Ziel</th><th>Ist</th><th>Δ (Ist−Ziel)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#kr-1-1">KR-1.1</a><br><span class="t-title">THG-Emissionen brutto ggü. 1990 mindestens halbieren</span></td><td>≤ 27.585 (2030)</td><td>40.11</td><td>+12.525</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-1-2">KR-1.2</a><br><span class="t-title">Zielerreichung auf amtlicher Prüfgrundlage (netto inkl. LULUCF)</span></td><td>≤ 26.59 (2030)</td><td>41.3</td><td>+14.71</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-1-3">KR-1.3</a><br><span class="t-title">Durchschnittsziel Ø 2021–2030 mindestens −35 %</span></td><td>≤ 358.6 (2030)</td><td>—</td><td>—</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-1-4">KR-1.4</a><br><span class="t-title">Reduktion zu mindestens zwei Dritteln im Inland</span></td><td>≥ 66.7 (2030)</td><td>—</td><td>—</td><td><span class="badge badge-sm achieved"><span class="dot" aria-hidden="true"></span>erfüllt</span></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Δ = Ist − Ziel: negativ = unter Ziel, positiv = über Ziel; Betrag = Distanz zum Ziel.</p>
+    
+</section>
+
+<section class="objective" id="o2">
+  <div class="obj-head">
+    <div>
+      <p class="obj-id">O2</p>
+      <h2>Jeder Sektor bleibt unter seinem 2030-Deckel (CO2V Art. 3; brutto)</h2>
+    </div>
+    <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+  </div>
+  <p class="obj-counts"><span class="count on_track">2× auf Kurs</span> <span class="count off_track">3× nicht auf Kurs</span></p>
+  <div class="cards">
+    
+    <article class="kr-card" id="kr-2-1">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-2.1</p>
+          <h3>Gebäude unter dem 2030-Deckel</h3>
+        </div>
+        <span class="badge on_track"><span class="dot" aria-hidden="true"></span>auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; Sektordeckel CO2V Art. 3</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>16.7 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>8.84<small>−47.0 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2030</dt><dd>≤ 8.3 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 94 Prozent">
+        <div class="fill on_track" style="width: 93.6%"></div>
+      </div>
+      <div class="scale">
+        <span>16.7 (1990)</span>
+        <span class="current">8.84 (2024)</span>
+        <span>≤ 8.3 (2030)</span>
+      </div>
+      <p class="progress-label">94 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/856/de">Q-CO2V</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Restlücke zum Deckel ~0.5 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen.</p>
+        
+        <p><strong>Meilensteine:</strong></p><ul><li>2035: 5.68 <span class="dag" title="abgeleiteter Wert">†</span> — NDC-2035 −66 %</li><li>2040: 3.01 <span class="dag" title="abgeleiteter Wert">†</span> — KlG Art. 4.1 −82 %</li><li>2050: 0 <span class="dag" title="abgeleiteter Wert">†</span> — KlG Art. 4.1 −100 %</li></ul>
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-2-2">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-2.2</p>
+          <h3>Verkehr unter dem 2030-Deckel</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; Sektordeckel CO2V Art. 3</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>14.9 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>13.42<small>−9.9 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2030</dt><dd>≤ 11.2 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 40 Prozent">
+        <div class="fill off_track" style="width: 40.0%"></div>
+      </div>
+      <div class="scale">
+        <span>14.9 (1990)</span>
+        <span class="current">13.42 (2024)</span>
+        <span>≤ 11.2 (2030)</span>
+      </div>
+      <p class="progress-label">40 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/856/de">Q-CO2V</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Restlücke zum Deckel ~2.2 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen.</p>
+        
+        <p><strong>Meilensteine:</strong></p><ul><li>2035: 8.79 <span class="dag" title="abgeleiteter Wert">†</span> — NDC-2035 −41 %</li><li>2040: 6.41 <span class="dag" title="abgeleiteter Wert">†</span> — KlG Art. 4.1 −57 %</li><li>2050: 0 <span class="dag" title="abgeleiteter Wert">†</span> — KlG Art. 4.1 −100 %</li></ul>
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-2-3">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-2.3</p>
+          <h3>Industrie unter dem 2030-Deckel</h3>
+        </div>
+        <span class="badge on_track"><span class="dot" aria-hidden="true"></span>auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; Sektordeckel CO2V Art. 3</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>13.3 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>8.94<small>−32.6 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2030</dt><dd>≤ 8.6 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 93 Prozent">
+        <div class="fill on_track" style="width: 92.8%"></div>
+      </div>
+      <div class="scale">
+        <span>13.3 (1990)</span>
+        <span class="current">8.94 (2024)</span>
+        <span>≤ 8.6 (2030)</span>
+      </div>
+      <p class="progress-label">93 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/856/de">Q-CO2V</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Restlücke zum Deckel ~0.3 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen.</p>
+        
+        <p><strong>Meilensteine:</strong></p><ul><li>2035: 7.65 <span class="dag" title="abgeleiteter Wert">†</span> — NDC-2035 −42.5 %</li><li>2040: 6.65 <span class="dag" title="abgeleiteter Wert">†</span> — KlG Art. 4.1 −50 %</li><li>2050: 1.33 <span class="dag" title="abgeleiteter Wert">†</span> — KlG Art. 4.1 −90 %</li></ul>
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-2-4">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-2.4</p>
+          <h3>Übrige Sektoren unter dem 2030-Deckel</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; Sektordeckel CO2V Art. 3</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>10.2 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>8.91<small>−13.0 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2030</dt><dd>≤ 7.7 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 52 Prozent">
+        <div class="fill off_track" style="width: 51.6%"></div>
+      </div>
+      <div class="scale">
+        <span>10.2 (1990)</span>
+        <span class="current">8.91 (2024)</span>
+        <span>≤ 7.7 (2030)</span>
+      </div>
+      <p class="progress-label">52 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2012/856/de">Q-CO2V</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Restlücke zum Deckel ~1.2 Mt (abgeleitet). 1990-Wert aus Ist-%-Wert abgeleitet; authentischen Wert aus Q-KG26 übernehmen.</p>
+        
+        <p><strong>Meilensteine:</strong></p><ul><li>2035: 6.83 <span class="dag" title="abgeleiteter Wert">†</span> — NDC-2035 −33 %</li></ul>
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-2-5">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-2.5</p>
+          <h3>Landwirtschaft auf dem NDC-Pfad bis 2035</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; Teilmenge von KR-2.4; indikatives NDC-Ziel</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>7.8 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>6.61<small>−15.1 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2035</dt><dd>≤ 5.8 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 59 Prozent">
+        <div class="fill off_track" style="width: 59.5%"></div>
+      </div>
+      <div class="scale">
+        <span>7.8 (1990)</span>
+        <span class="current">6.61 (2024)</span>
+        <span>≤ 5.8 (2035)</span>
+      </div>
+      <p class="progress-label">59 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.bafu.admin.ch/dam/de/sd-web/gQcW7u9pY41b/engl_Swiss-NDC_2025.pdf">Q-NDC</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Grenzwertig: Ist 6.61 liegt 0.1 % über der at_risk-Grenze 6.603 (abgeleitet; Pfadwert 2024 = 6.289, × 1.05). Indikatives NDC-Ziel (2035). 1990-Wert aus Ist-%-Wert abgeleitet.</p>
+        
+        <p><strong>Meilensteine:</strong></p><ul><li>2050: 4.68 <span class="dag" title="abgeleiteter Wert">†</span> — KlG Art. 4.1 −40 %</li></ul>
+      </details>
+    </article>
+    
+  </div>
+  <h3 class="table-title">Übersicht</h3>
+  
+    <table class="summary">
+      <thead><tr><th>KR</th><th>Ziel</th><th>Ist</th><th>Δ (Ist−Ziel)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#kr-2-1">KR-2.1</a><br><span class="t-title">Gebäude unter dem 2030-Deckel</span></td><td>≤ 8.3 (2030)</td><td>8.84</td><td>+0.54</td><td><span class="badge badge-sm on_track"><span class="dot" aria-hidden="true"></span>auf Kurs</span></td></tr><tr><td><a href="#kr-2-2">KR-2.2</a><br><span class="t-title">Verkehr unter dem 2030-Deckel</span></td><td>≤ 11.2 (2030)</td><td>13.42</td><td>+2.22</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-2-3">KR-2.3</a><br><span class="t-title">Industrie unter dem 2030-Deckel</span></td><td>≤ 8.6 (2030)</td><td>8.94</td><td>+0.34</td><td><span class="badge badge-sm on_track"><span class="dot" aria-hidden="true"></span>auf Kurs</span></td></tr><tr><td><a href="#kr-2-4">KR-2.4</a><br><span class="t-title">Übrige Sektoren unter dem 2030-Deckel</span></td><td>≤ 7.7 (2030)</td><td>8.91</td><td>+1.21</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-2-5">KR-2.5</a><br><span class="t-title">Landwirtschaft auf dem NDC-Pfad bis 2035</span></td><td>≤ 5.8 (2035)</td><td>6.61</td><td>+0.81</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Δ = Ist − Ziel: negativ = unter Ziel, positiv = über Ziel; Betrag = Distanz zum Ziel.</p>
+    
+</section>
+
+<section class="objective" id="o3">
+  <div class="obj-head">
+    <div>
+      <p class="obj-id">O3</p>
+      <h2>Nach 2030 auf dem verankerten Pfad: NDC 2035 und KlG-Etappe 2040</h2>
+    </div>
+    <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+  </div>
+  <p class="obj-counts"><span class="count off_track">3× nicht auf Kurs</span></p>
+  <div class="cards">
+    
+    <article class="kr-card" id="kr-3-1">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-3.1</p>
+          <h3>NDC-2035: −65 % brutto gegenüber 1990</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; ohne LULUCF, ohne intl. Luft-/Seeschifffahrt</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>55.17</dd></div>
+      <div><dt>Ist 2024</dt><dd>40.11<small>−27.3 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2035</dt><dd>≤ 19.3 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 42 Prozent">
+        <div class="fill off_track" style="width: 42.0%"></div>
+      </div>
+      <div class="scale">
+        <span>55.17 (1990)</span>
+        <span class="current">40.11 (2024)</span>
+        <span>≤ 19.3 (2035)</span>
+      </div>
+      <p class="progress-label">42 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.bafu.admin.ch/dam/de/sd-web/gQcW7u9pY41b/engl_Swiss-NDC_2025.pdf">Q-NDC</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Offizielles Budget 2031–2035: 106.8 Mt (Q-NDC). Zählbasis intl. Luft-/Seeschifffahrt offen (OF-1).</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-3-2">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-3.2</p>
+          <h3>KlG-Etappe 2040: −75 % netto inkl. LULUCF</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · netto inkl. LULUCF</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>53.18 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>41.3<small>−22.3 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2040</dt><dd>≤ 13.3 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 30 Prozent">
+        <div class="fill off_track" style="width: 29.8%"></div>
+      </div>
+      <div class="scale">
+        <span>53.18 (1990)</span>
+        <span class="current">41.3 (2024)</span>
+        <span>≤ 13.3 (2040)</span>
+      </div>
+      <p class="progress-label">30 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2023/655/de">Q-KLG</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Etappenziel KlG Art. 3.3. Zählbasis intl. Luft-/Seeschifffahrt offen (OF-1).</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-3-3">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-3.3</p>
+          <h3>Durchschnittsziel Ø 2031–2040 netto inkl. LULUCF</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq/a · netto inkl. LULUCF; Budgetfenster 2031–2040</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>53.18 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>—</dd></div>
+      <div><dt>Ziel 2040</dt><dd>≤ 19.1 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      <p class="muted">Noch kein Ist-Wert für den Fortschritt (Fenster bzw. Berechnung offen).</p>
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2023/655/de">Q-KLG</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel B (Vorprüfung): Fenster öffnet 2031; Vorprüfung — bereits der lineare Pfad zum Punktziel (KR-3.2) überschreitet das Jahresbudget ⇒ off_track†; Neuberechnung bei Fensteröffnung.</p>
+        <p><strong>Hinweise:</strong> Fenster ab 2031. Rechenprobe: linearer Pfad 2024→2040 ergibt Ø ~21.2 Mt/a &gt; 19.1 Mt/a — Durchschnittsziel bindender (abgeleitet).</p>
+        
+        
+      </details>
+    </article>
+    
+  </div>
+  <h3 class="table-title">Übersicht</h3>
+  
+    <table class="summary">
+      <thead><tr><th>KR</th><th>Ziel</th><th>Ist</th><th>Δ (Ist−Ziel)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#kr-3-1">KR-3.1</a><br><span class="t-title">NDC-2035: −65 % brutto gegenüber 1990</span></td><td>≤ 19.3 (2035)</td><td>40.11</td><td>+20.81</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-3-2">KR-3.2</a><br><span class="t-title">KlG-Etappe 2040: −75 % netto inkl. LULUCF</span></td><td>≤ 13.3 (2040)</td><td>41.3</td><td>+28</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-3-3">KR-3.3</a><br><span class="t-title">Durchschnittsziel Ø 2031–2040 netto inkl. LULUCF</span></td><td>≤ 19.1 (2040)</td><td>—</td><td>—</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Δ = Ist − Ziel: negativ = unter Ziel, positiv = über Ziel; Betrag = Distanz zum Ziel.</p>
+    
+</section>
+
+<section class="objective" id="o4">
+  <div class="obj-head">
+    <div>
+      <p class="obj-id">O4</p>
+      <h2>Bis 2050 netto null: Restemissionen begrenzen (KlG)</h2>
+    </div>
+    <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+  </div>
+  <p class="obj-counts"><span class="count off_track">3× nicht auf Kurs</span></p>
+  <div class="cards">
+    
+    <article class="kr-card" id="kr-4-1">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-4.1</p>
+          <h3>Durchschnittsziel Ø 2041–2050 netto inkl. LULUCF</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq/a · netto inkl. LULUCF; Budgetfenster 2041–2050</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>53.18 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>—</dd></div>
+      <div><dt>Ziel 2050</dt><dd>≤ 5.85 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      <p class="muted">Noch kein Ist-Wert für den Fortschritt (Fenster bzw. Berechnung offen).</p>
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2023/655/de">Q-KLG</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel B (Vorprüfung): Fenster öffnet 2041; Vorprüfung — bereits der lineare Pfad zum Punktziel (KR-4.2) überschreitet das Jahresbudget ⇒ off_track†; Neuberechnung bei Fensteröffnung.</p>
+        <p><strong>Hinweise:</strong> Fenster ab 2041. Rechenprobe: linearer Pfad 2040→2050 ergibt Ø ~6.6 Mt/a &gt; 5.85 Mt/a (abgeleitet).</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-4-2">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-4.2</p>
+          <h3>Netto-Bilanz null inkl. LULUCF, intl. Luft-/Seeschifffahrt und CDR</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · netto inkl. LULUCF, intl. Luft-/Seeschifffahrt und CDR</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>59 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+      <div><dt>Ist 2024</dt><dd>46.8</dd></div>
+      <div><dt>Ziel 2050</dt><dd>≤ 0</dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 21 Prozent">
+        <div class="fill off_track" style="width: 20.7%"></div>
+      </div>
+      <div class="scale">
+        <span>59 (1990)</span>
+        <span class="current">46.8 (2024)</span>
+        <span>≤ 0 (2050)</span>
+      </div>
+      <p class="progress-label">21 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.fedlex.admin.ch/eli/cc/2023/655/de">Q-KLG</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Ist ~46.8 Mt (abgeleitet: 41.30 + 5.5 − 0.0007); erforderliche Rate ~1.8 Mt/a ab 2024 (abgeleitet). 1990-Wert intl. aus Vintage ergänzen (OF-2). KlG Art. 3.2 (netto-negativ nach 2050) als Meilenstein beobachten.</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-4-3">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-4.3</p>
+          <h3>Restemissionen brutto bis 2050 begrenzen</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · brutto; ohne LULUCF</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>55.17</dd></div>
+      <div><dt>Ist 2024</dt><dd>40.11<small>−27.3 % ggü. 1990</small></dd></div>
+      <div><dt>Ziel 2050</dt><dd>≤ 14</dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 37 Prozent">
+        <div class="fill off_track" style="width: 36.6%"></div>
+      </div>
+      <div class="scale">
+        <span>55.17 (1990)</span>
+        <span class="current">40.11 (2024)</span>
+        <span>≤ 14 (2050)</span>
+      </div>
+      <p class="progress-label">37 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.bafu.admin.ch/dam/de/sd-web/gQcW7u9pY41b/engl_Swiss-NDC_2025.pdf">Q-NDC</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Zielkorridor 13–14 Mt (NDC 2025); Zielwert = obere Grenze 14 Mt. LTS 2021 (11.8 Mt) nicht mischen; erforderliche Rate ~1.0 Mt/a ab 2024 (abgeleitet).</p>
+        
+        
+      </details>
+    </article>
+    
+  </div>
+  <h3 class="table-title">Übersicht</h3>
+  
+    <table class="summary">
+      <thead><tr><th>KR</th><th>Ziel</th><th>Ist</th><th>Δ (Ist−Ziel)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#kr-4-1">KR-4.1</a><br><span class="t-title">Durchschnittsziel Ø 2041–2050 netto inkl. LULUCF</span></td><td>≤ 5.85 (2050)</td><td>—</td><td>—</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-4-2">KR-4.2</a><br><span class="t-title">Netto-Bilanz null inkl. LULUCF, intl. Luft-/Seeschifffahrt und CDR</span></td><td>≤ 0 (2050)</td><td>46.8</td><td>+46.8</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-4-3">KR-4.3</a><br><span class="t-title">Restemissionen brutto bis 2050 begrenzen</span></td><td>≤ 14 (2050)</td><td>40.11</td><td>+26.11</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Δ = Ist − Ziel: negativ = unter Ziel, positiv = über Ziel; Betrag = Distanz zum Ziel.</p>
+    
+</section>
+
+<section class="objective" id="o5">
+  <div class="obj-head">
+    <div>
+      <p class="obj-id">O5</p>
+      <h2>CO2-Entnahmen und Senken in Industriegrösse bringen (Baustein für netto null)</h2>
+    </div>
+    <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+  </div>
+  <p class="obj-counts"><span class="count off_track">2× nicht auf Kurs</span></p>
+  <div class="cards">
+    
+    <article class="kr-card" id="kr-5-1">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-5.1</p>
+          <h3>LULUCF-Bilanz bis 2050 höchstens null</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq · LULUCF-Bilanz (Senke negativ)</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 1990</dt><dd>−1.99</dd></div>
+      <div><dt>Ist 2024</dt><dd>1.19</dd></div>
+      <div><dt>Ziel 2050</dt><dd>≤ 0 <span class="dag" title="abgeleiteter Wert">†</span></dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 0 Prozent">
+        <div class="fill off_track" style="width: 0.0%"></div>
+      </div>
+      <div class="scale">
+        <span>−1.99 (1990)</span>
+        <span class="current">1.19 (2024)</span>
+        <span>≤ 0 (2050)</span>
+      </div>
+      <p class="progress-label">0 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.bafu.admin.ch/de/netto-null-ziel-2050">Q-NN</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel A: linearer Referenzpfad Baseline-Jahr→Zieljahr; on_track, wenn Ist &lt;= Pfadwert des Datenjahres; at_risk wenn Ist &lt;= Pfadwert*1.05 (Konvention: 5 % relativ zum Pfadwert); sonst off_track.</p>
+        <p><strong>Hinweise:</strong> Kein amtlicher LULUCF-Einzelzielwert; Ziel aus der Netto-null-Bilanzgleichung abgeleitet. Ist 2024: +1.19 Mt (Quelle).</p>
+        
+        
+      </details>
+    </article>
+    
+    <article class="kr-card" id="kr-5-2">
+      <div class="kr-top">
+        <div>
+          <p class="kr-id">KR-5.2</p>
+          <h3>Industrielle CO2-Entnahmen auf rund 12 Mt/a</h3>
+        </div>
+        <span class="badge off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span>
+      </div>
+      <p class="kr-meta">Mt CO2eq/a · industrielle Entnahmen gemäss Inventar; manuelle jährliche Erfassung</p>
+      
+    <dl class="values">
+      <div><dt>Baseline 2023</dt><dd>0</dd></div>
+      <div><dt>Ist 2024</dt><dd>0.000705</dd></div>
+      <div><dt>Ziel 2050</dt><dd>≥ 12</dd></div>
+    </dl>
+    
+      
+    <div class="progress">
+      <div class="track" role="img" aria-label="Fortschritt 0 Prozent">
+        <div class="fill off_track" style="width: 0.0%"></div>
+      </div>
+      <div class="scale">
+        <span>0 (2023)</span>
+        <span class="current">0.000705 (2024)</span>
+        <span>≥ 12 (2050)</span>
+      </div>
+      <p class="progress-label">0 %</p>
+    </div>
+        
+      <p class="updated">Letztes Update: 13.04.2026 · Datenjahr 2024</p>
+      
+    <p class="sources">
+      <span>Ziel: <a href="https://www.bafu.admin.ch/de/roadmap-co2-entnahme-und-speicherung">Q-CDR</a></span>
+      <span>Daten: <a href="https://www.bafu.admin.ch/dam/de/sd-web/S0ENVZ3HpuzF/Kenngr%C3%B6ssen_2026-07_automatisiert_DE.pdf">Q-KG26</a></span>
+    </p>
+    
+      <details>
+        <summary>Statusregel und Hinweise</summary>
+        <p><strong>Statusregel:</strong> Regel D: wie A, aber mit ≥ statt ≤ (Aufbau).</p>
+        <p><strong>Hinweise:</strong> Manuelle jährliche Erfassung; erster inventarisierter Wert 705 t (Recyclingbeton). Erforderlicher Aufbau ~0.46 Mt/a ab 2024 (abgeleitet); zusätzlich bis 2 Mt für die intl. Luftfahrt.</p>
+        <p><strong>Erfassung:</strong> manuell, jährlich.</p>
+        
+      </details>
+    </article>
+    
+  </div>
+  <h3 class="table-title">Übersicht</h3>
+  
+    <table class="summary">
+      <thead><tr><th>KR</th><th>Ziel</th><th>Ist</th><th>Δ (Ist−Ziel)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#kr-5-1">KR-5.1</a><br><span class="t-title">LULUCF-Bilanz bis 2050 höchstens null</span></td><td>≤ 0 (2050)</td><td>1.19</td><td>+1.19</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr><tr><td><a href="#kr-5-2">KR-5.2</a><br><span class="t-title">Industrielle CO2-Entnahmen auf rund 12 Mt/a</span></td><td>≥ 12 (2050)</td><td>0.000705</td><td>−11.9993</td><td><span class="badge badge-sm off_track"><span class="dot" aria-hidden="true"></span>nicht auf Kurs</span></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Δ = Ist − Ziel: negativ = unter Ziel, positiv = über Ziel; Betrag = Distanz zum Ziel.</p>
+    
+</section>
+
+</main>
+<footer class="page-foot">
+  <p>Generiert aus <code>data/okr.yaml</code> — nicht von Hand editieren. Quelle: BAFU-THG-Inventar, Vintage 13.04.2026. Offene Fragen OF-1 bis OF-6: siehe <code>docs/okr.md</code>.</p>
+</footer>
+</div>
+</body>
+</html>
