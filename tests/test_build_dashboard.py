@@ -92,6 +92,25 @@ class BuildDashboardTest(unittest.TestCase):
         for kr in krs:
             self.assertIn(str(kr["id"]), page)
 
+    def test_generated_dashboard_carries_feedback_script_once(self) -> None:
+        """TD-002(a): die Injektionszeile überlebt jede Neugenerierung.
+
+        Fehlt die Zeile, hat die generierte Seite keinen Feedback-Einstieg
+        (FR-001); doppelt eingefügt entstehen zwei Buttons (DOM-Kollision).
+        """
+
+        data_path = self.tmp / "okr.yaml"
+        shutil.copyfile(DATA, data_path)
+
+        code, stderr = self.run_main(data_path)
+
+        self.assertEqual(code, 0, stderr)
+        page = self.out.read_text(encoding="utf-8")
+        line = '<script src="/feedback.js" data-bob-page="Klima-OKR" defer></script>'
+        self.assertEqual(page.count(line), 1)
+        self.assertEqual(page.count("feedback.js"), 1)
+        self.assertRegex(page, re.escape(line) + r"\s*</body>")
+
     def test_compact_objective_tables_are_gone(self) -> None:
         data_path = self.tmp / "okr.yaml"
         shutil.copyfile(DATA, data_path)

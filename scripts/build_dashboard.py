@@ -1143,6 +1143,7 @@ def render(data: dict[str, Any]) -> str:
   <p>Generiert aus <code>data/okr.yaml</code> — nicht von Hand editieren. Quelle: BAFU-THG-Inventar, Vintage {esc(fmt_date(str(meta.get('data_vintage', ''))))}. Offene Fragen OF-1 bis OF-6: siehe <code>docs/okr.md</code>.</p>
 </footer>
 </div>
+<script src="/feedback.js" data-bob-page="Klima-OKR" defer></script>
 </body>
 </html>
 """
